@@ -4,10 +4,14 @@ import LanguageDetector from 'i18next-browser-languagedetector'
 
 import zh from './locales/zh.json'
 import en from './locales/en.json'
+import ko from './locales/ko.json'
+import zhTW from './locales/zh-TW.json'
 
 const resources = {
   zh: { translation: zh },
   en: { translation: en },
+  ko: { translation: ko },
+  'zh-TW': { translation: zhTW },
 }
 
 i18n

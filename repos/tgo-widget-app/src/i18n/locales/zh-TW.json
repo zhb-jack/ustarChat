@@ -1,0 +1,52 @@
+{
+  "common": {
+    "retry": "重試",
+    "cancel": "取消",
+    "delete": "刪除",
+    "loading": "載入中…",
+    "message": "訊息"
+  },
+  "header": {
+    "switchToLight": "切換至亮色模式",
+    "switchToDark": "切換至暗黑模式",
+    "collapse": "收合視窗",
+    "expand": "展開視窗"
+  },
+  "messageInput": {
+    "placeholder": "提出問題...",
+    "send": "發送",
+    "interrupt": "中斷",
+    "attach": "新增附件",
+    "emoji": "表情符號",
+    "fileTooLarge": "檔案過大（>{{size}}MB）：{{name}}",
+    "typing": "正在輸入..."
+  },
+  "messageList": {
+    "loadingHistory": "載入歷史訊息中…",
+    "loadHistoryFailed": "載入歷史訊息失敗",
+    "noMoreMessages": "沒有更多訊息",
+    "sending": "發送中…",
+    "uploading": "上傳中…"
+  },
+  "errors": {
+    "authFail": "認證失敗，無法發送訊息",
+    "subscriberNotExist": "非訂閱者，無法發送訊息",
+    "notAllowSend": "無權限發送訊息",
+    "notInWhitelist": "目前不在白名單內，無法發送",
+    "rateLimit": "發送過於頻繁，請稍後再試",
+    "banned": "已被禁言，無法發送訊息",
+    "channelNotExist": "對話不存在或已失效",
+    "disbanded": "對話已解散",
+    "systemError": "系統錯誤，請稍後重試",
+    "networkError": "網路異常或超時，請檢查網路後重試"
+  },
+  "file": {
+    "download": "下載"
+  },
+  "system": {
+    "staffAssigned": "已為您轉接人工客服，客服 {{name0}} 為您服務。",
+    "sessionTransferred": "對話已轉接。客服 {{name0}} 已將您轉接給客服 {{name1}}。",
+    "sessionClosed": "對話已結束。客服 {{name0}} 已完成本次服務。",
+    "sessionClosedNoAgent": "對話已結束。"
+  }
+}
