@@ -1,5 +1,6 @@
 """Transfer to human service for visitor assignment."""
 
+import asyncio
 import json
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
@@ -33,6 +34,9 @@ from app.utils.encoding import build_visitor_channel_id, build_project_staff_cha
 from app.utils.const import CHANNEL_TYPE_CUSTOMER_SERVICE, CHANNEL_TYPE_PROJECT_STAFF, MEMBER_TYPE_STAFF
 
 logger = get_logger("services.transfer")
+
+# Keep LLM-based assignment from blocking the first human handoff.
+LLM_ASSIGNMENT_TIMEOUT_SECONDS = 6
 
 
 @dataclass
@@ -439,14 +443,39 @@ async def assign_staff(
                 if assignment_rule and assignment_rule.llm_assignment_enabled and visitor:
                     # Use LLM to select
                     logger.info(f"Multiple candidates ({len(candidates)}), using LLM assignment")
-                    result = await _llm_assign_staff(
-                        db=db,
-                        project_id=project_id,
-                        visitor=visitor,
-                        visitor_message=visitor_message,
-                        candidates=candidates,
-                        assignment_rule=assignment_rule,
-                    )
+                    try:
+                        result = await asyncio.wait_for(
+                            _llm_assign_staff(
+                                db=db,
+                                project_id=project_id,
+                                visitor=visitor,
+                                visitor_message=visitor_message,
+                                candidates=candidates,
+                                assignment_rule=assignment_rule,
+                            ),
+                            timeout=LLM_ASSIGNMENT_TIMEOUT_SECONDS,
+                        )
+                    except asyncio.TimeoutError:
+                        logger.warning(
+                            "LLM assignment timed out after %ss, falling back to load balancing",
+                            LLM_ASSIGNMENT_TIMEOUT_SECONDS,
+                            extra={
+                                "visitor_id": str(visitor_id),
+                                "project_id": str(project_id),
+                                "candidate_count": len(candidates),
+                            },
+                        )
+                        result = {
+                            "selected_staff_id": await _load_balance_assign(candidates),
+                            "llm_response": None,
+                            "reasoning": (
+                                f"LLM assignment timed out after "
+                                f"{LLM_ASSIGNMENT_TIMEOUT_SECONDS}s, fallback to load balancing"
+                            ),
+                            "scores": None,
+                            "model_used": assignment_rule.model if assignment_rule else None,
+                            "prompt_used": None,
+                        }
                     assigned_staff_id = result.get("selected_staff_id")
                     llm_response = result.get("llm_response")
                     llm_reasoning = result.get("reasoning")

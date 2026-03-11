@@ -403,7 +403,7 @@ const ChatListComponent: React.FC<ChatListProps> = ({
   const fetchAllConversations = useCallback(async () => {
     setIsLoadingAll(true);
     try {
-      const response = await conversationsApi.getAllConversations(20, PAGE_SIZE, 0, { only_completed_recent: true });
+      const response = await conversationsApi.getAllConversations(20, PAGE_SIZE, 0);
       if (response?.conversations) {
         const chats = response.conversations.map(conv => convertWuKongIMToChat(conv));
         setAllChats(sortChatsByTimestamp(chats));
@@ -434,7 +434,7 @@ const ChatListComponent: React.FC<ChatListProps> = ({
     setIsLoadingMoreAll(true);
     try {
       const offset = allChats.length;
-      const response = await conversationsApi.getAllConversations(20, PAGE_SIZE, offset, { only_completed_recent: true });
+      const response = await conversationsApi.getAllConversations(20, PAGE_SIZE, offset);
       if (response?.conversations) {
         const newChats = response.conversations.map(conv => convertWuKongIMToChat(conv));
         setAllChats(prev => [...prev, ...newChats]);

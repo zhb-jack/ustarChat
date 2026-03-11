@@ -1,0 +1,34 @@
+﻿{
+    "id":  "a6e76e12-06f8-43a8-97ff-bb0d7d6f4e9f",
+    "name":  "TGO-App-本地环境",
+    "values":  [
+                   {
+                       "key":  "tgo_base_url",
+                       "value":  "http://localhost:31234",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "platform_api_key",
+                       "value":  "",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "external_user_id",
+                       "value":  "app_user_demo_001",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "user_message",
+                       "value":  "你好，我在做 App API 联调测试",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "callback_base_url",
+                       "value":  "http://127.0.0.1:18080",
+                       "enabled":  true
+                   }
+               ],
+    "_postman_variable_scope":  "environment",
+    "_postman_exported_at":  "2026-03-11T00:00:00.000Z",
+    "_postman_exported_using":  "Codex GPT-5"
+}

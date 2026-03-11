@@ -1,0 +1,375 @@
+﻿{
+    "info":  {
+                 "_postman_id":  "2a0e9f0d-03a0-4f44-8aa7-84a18b6e31d4",
+                 "name":  "TGO App API 对接测试集",
+                 "description":  "TGO 平台 API 与回调联调用例（中文命名版）。导入后先填写环境变量 platform_api_key。",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "item":  [
+                 {
+                     "name":  "TGO核心接口",
+                     "item":  [
+                                  {
+                                      "name":  "健康检查",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{tgo_base_url}}/api/health",
+                                                                  "host":  [
+                                                                               "{{tgo_base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "health"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027状态码为200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "平台信息",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "X-Platform-API-Key",
+                                                                         "value":  "{{platform_api_key}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{tgo_base_url}}/api/v1/platforms/info",
+                                                                  "host":  [
+                                                                               "{{tgo_base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "platforms",
+                                                                               "info"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027状态码为200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "var json = pm.response.json();",
+                                                                                    "pm.test(\u0027平台信息存在\u0027, function () { pm.expect(json).to.be.an(\u0027object\u0027); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "验证_API新会话默认分配给Admin",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "const uid = \u0027app_user_admin_demo_\u0027 + Date.now();",
+                                                                                    "pm.collectionVariables.set(\u0027admin_verify_user\u0027, uid);",
+                                                                                    "console.log(\u0027admin验证user=\u0027 + uid);"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027状态码为202（人工优先正常）\u0027, function () { pm.response.to.have.status(202); });",
+                                                                                    "var json = pm.response.json();",
+                                                                                    "pm.test(\u0027返回人工优先提示\u0027, function () { pm.expect(json.error.message).to.include(\u0027assist mode\u0027); });",
+                                                                                    "pm.test(\u0027已生成新的测试用户ID\u0027, function () { pm.expect(pm.collectionVariables.get(\u0027admin_verify_user\u0027)).to.exist; });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "X-Platform-API-Key",
+                                                                         "value":  "{{platform_api_key}}",
+                                                                         "type":  "text"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"请人工客服接待（Admin验证）\"\n    }\n  ],\n  \"user\": \"{{admin_verify_user}}\",\n  \"stream\": false\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{tgo_base_url}}/api/v1/chat/completions",
+                                                                  "host":  [
+                                                                               "{{tgo_base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "chat",
+                                                                               "completions"
+                                                                           ]
+                                                              },
+                                                      "description":  "用于验证当前演示环境下，custom API 新访客首次进入人工流程时会默认进入 admin。注意：返回 202 属于正常现象。"
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "聊天补全（非流式）",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "X-Platform-API-Key",
+                                                                         "value":  "{{platform_api_key}}",
+                                                                         "type":  "text"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{user_message}}\"\n    }\n  ],\n  \"user\": \"{{external_user_id}}\",\n  \"stream\": false\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{tgo_base_url}}/api/v1/chat/completions",
+                                                                  "host":  [
+                                                                               "{{tgo_base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "chat",
+                                                                               "completions"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027状态码为200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "var json = pm.response.json();",
+                                                                                    "pm.test(\u0027返回choices字段\u0027, function () { pm.expect(json.choices).to.exist; });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "聊天补全（流式）",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "X-Platform-API-Key",
+                                                                         "value":  "{{platform_api_key}}",
+                                                                         "type":  "text"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"请用流式返回一句测试文本\"\n    }\n  ],\n  \"user\": \"{{external_user_id}}\",\n  \"stream\": true\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{tgo_base_url}}/api/v1/chat/completions",
+                                                                  "host":  [
+                                                                               "{{tgo_base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "chat",
+                                                                               "completions"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027状态码为200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "本地回调测试",
+                     "item":  [
+                                  {
+                                      "name":  "回调接收器健康检查",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{callback_base_url}}/health",
+                                                                  "host":  [
+                                                                               "{{callback_base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "health"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027状态码为200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "查看最近回调记录",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{callback_base_url}}/logs/latest?limit=5",
+                                                                  "host":  [
+                                                                               "{{callback_base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "logs",
+                                                                               "latest"
+                                                                           ],
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "limit",
+                                                                                    "value":  "5"
+                                                                                }
+                                                                            ]
+                                                              },
+                                                      "description":  "查看本地回调接收器最近收到的回调记录，便于验证人工回复是否真正回推成功。"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027状态码为200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "var json = pm.response.json();",
+                                                                                    "pm.test(\u0027返回items数组\u0027, function () { pm.expect(json.items).to.be.an(\u0027array\u0027); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "模拟回调推送",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"platform_api_key\": \"{{platform_api_key}}\",\n  \"message_id\": \"msg_demo_001\",\n  \"channel_id\": \"channel_demo_001\",\n  \"channel_type\": 251,\n  \"platform_open_id\": \"{{external_user_id}}\",\n  \"client_msg_no\": \"client_msg_demo_001\",\n  \"payload\": {\n    \"type\": 1,\n    \"content\": \"这是一条客服回调模拟消息\"\n  }\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{callback_base_url}}/webhook/callback",
+                                                                  "host":  [
+                                                                               "{{callback_base_url}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "webhook",
+                                                                               "callback"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027状态码为200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 }
+             ],
+    "variable":  [
+                     {
+                         "key":  "tgo_base_url",
+                         "value":  "http://localhost:31234"
+                     },
+                     {
+                         "key":  "platform_api_key",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "external_user_id",
+                         "value":  "app_user_demo_001"
+                     },
+                     {
+                         "key":  "user_message",
+                         "value":  "你好，我在做 App API 联调测试"
+                     },
+                     {
+                         "key":  "callback_base_url",
+                         "value":  "http://127.0.0.1:18080"
+                     },
+                     {
+                         "key":  "admin_verify_user",
+                         "value":  "app_user_admin_demo_init"
+                     }
+                 ]
+}

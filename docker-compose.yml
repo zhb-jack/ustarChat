@@ -1,4 +1,4 @@
-name: tgo-suite
+﻿name: tgo-suite
 
 services:
   # Postgres with pgvector extension for RAG
@@ -104,7 +104,7 @@ services:
       tgo-rag:
         condition: service_started
     command: >
-      sh -c "celery -A src.rag_service.tasks.celery_app worker --loglevel=info --hostname=worker@tgo-rag-worker -Q document_processing,embedding,website_crawling,qa_processing,celery"
+      sh -c "celery -A src.rag_service.tasks.celery_app worker --loglevel=info --concurrency=2 --hostname=worker@tgo-rag-worker -Q document_processing,embedding,website_crawling,qa_processing,celery"
     healthcheck:
       test: ["CMD-SHELL", "celery -A src.rag_service.tasks.celery_app inspect ping -d worker@tgo-rag-worker --timeout=10 || exit 1"]
       interval: 30s
@@ -380,7 +380,7 @@ services:
       tgo-workflow:
         condition: service_started
     command: >
-      sh -c "celery -A celery_app.celery worker --loglevel=info -Q workflow"
+      sh -c "celery -A celery_app.celery worker --loglevel=info --concurrency=2 -Q workflow"
     healthcheck:
       test: ["CMD-SHELL", "pgrep -f 'celery.*worker' || exit 1"]
       interval: 30s
@@ -458,3 +458,4 @@ services:
 
 volumes:
   plugin-socket:
+

@@ -59,6 +59,7 @@ from app.services.file_service import sanitize_filename, get_safe_ascii_filename
 from app.services.chat_service import get_or_create_visitor
 from app.services.transfer_service import transfer_to_staff
 from app.models import AssignmentSource
+from app.models.platform import PlatformType
 from app.services.ai_client import AIServiceClient
 from app.services.wukongim_client import wukongim_client
 from app.utils.const import CHANNEL_TYPE_CUSTOMER_SERVICE, MEMBER_TYPE_STAFF, MessageType
@@ -66,6 +67,28 @@ from app.utils.encoding import build_visitor_channel_id, parse_visitor_channel_i
 
 
 router = APIRouter()
+
+
+def _get_default_admin_staff_id(db: Session, project_id: UUID) -> Optional[UUID]:
+    """Return the first active admin for the project for custom-platform handoff.
+
+    This is intentionally scoped to the custom/OpenAI-compatible API flow so
+    app-originated first-contact sessions land in the admin inbox first, where
+    operations can manually reassign them using the existing backend workflow.
+    """
+    admin = (
+        db.query(Staff)
+        .filter(
+            Staff.project_id == project_id,
+            Staff.role == "admin",
+            Staff.deleted_at.is_(None),
+            Staff.is_active == True,  # noqa: E712 - SQLAlchemy boolean comparison
+            Staff.service_paused == False,  # noqa: E712 - SQLAlchemy boolean comparison
+        )
+        .order_by(Staff.status.asc(), Staff.created_at.asc())
+        .first()
+    )
+    return admin.id if admin else None
 
 
 # ============================================================================
@@ -941,11 +964,20 @@ async def chat_completion_openai_compatible(
     # 5) If visitor is unassigned, try to assign staff
     assigned_staff_id = None
     if visitor.is_unassigned:
+        target_staff_id = None
+
+        # Keep the existing auto-assignment rules for all other channels.
+        # Only custom-platform API first-contact sessions are pinned to admin first
+        # so the operations team can review and manually reassign as needed.
+        if platform.type == PlatformType.CUSTOM.value:
+            target_staff_id = _get_default_admin_staff_id(db, project.id)
+
         transfer_result = await transfer_to_staff(
             db=db,
             visitor_id=visitor.id,
             project_id=project.id,
             source=AssignmentSource.RULE,
+            target_staff_id=target_staff_id,
             visitor_message=user_message,
             add_to_queue_if_no_staff=True,
             ai_disabled=visitor.ai_disabled,

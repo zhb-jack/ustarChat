@@ -1,0 +1,11 @@
+﻿{
+  "platform_api_key": "ak_live_Wr9X1V179GAr9UUHV4yVWSmuMJHcxc64",
+  "from_uid": "staff_demo",
+  "channel_id": "demo-vtr",
+  "channel_type": 251,
+  "payload": {
+    "type": 1,
+    "content": "backend_recovery_check",
+    "platform_open_id": "app_user_demo_001"
+  }
+}
