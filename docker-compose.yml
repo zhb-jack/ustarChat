@@ -327,6 +327,9 @@ services:
       - postgres
       - redis
       - wukongim
+    networks:
+      - default
+      - snow-tgo-net
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://127.0.0.1:8003/health || exit 1"]
       interval: 30s
@@ -458,4 +461,9 @@ services:
 
 volumes:
   plugin-socket:
+
+networks:
+  snow-tgo-net:
+    external: true
+    name: snow-tgo-net
 
