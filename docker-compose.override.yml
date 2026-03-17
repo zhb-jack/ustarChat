@@ -1,0 +1,25 @@
+version: '3.8'
+
+# 这个 override 会在执行 docker compose (或 docker-compose) 时自动合并
+# 它的目的是取消原先暴露在宿主机的端口，让所有服务转入内部网络 snow-tgo-net，统一由 Kong 暴露
+
+services:
+  nginx:
+    # 取消暴露端口
+    ports: !reset []
+  
+  wukongim:
+    # 聊天服务器原先的端口
+    ports: !reset []
+
+  tgo-celery-flower:
+    ports: !reset []
+
+  tgo-plugin-runtime:
+    ports: !reset []
+
+# 将 Tgo 的默认网络指向与 Snow 共享的外部独立网络
+networks:
+  default:
+    name: snow-tgo-net
+    external: true
