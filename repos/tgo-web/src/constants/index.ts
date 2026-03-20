@@ -83,15 +83,15 @@ export const USER_ROLE = {
 
 /** Keys used for localStorage/zustand persist */
 export const STORAGE_KEYS = {
-  AUTH: 'auth-storage',
-  CHAT: 'chat-store',
-  UI: 'ui-store',
-  PROVIDERS: 'providers-store',
+  AUTH: 'tgo-auth-storage',
+  CHAT: 'tgo-chat-store',
+  UI: 'tgo-ui-store',
+  PROVIDERS: 'tgo-providers-store',
   AUTH_TOKEN: 'tgo-auth-token',
   // Split chat stores
-  CONVERSATION: 'conversation-store',
-  MESSAGE: 'message-store',
-  SYNC: 'sync-store',
+  CONVERSATION: 'tgo-conversation-store',
+  MESSAGE: 'tgo-message-store',
+  SYNC: 'tgo-sync-store',
   TOOLSTORE_AUTH: 'toolstore-auth-storage',
   TOOLSTORE_TOKEN: 'toolstore-auth-token',
   TOOLSTORE_REFRESH_TOKEN: 'toolstore-refresh-token',
